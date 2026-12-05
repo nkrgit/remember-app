@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import LanternMark from '@/components/LanternMark';
+import EmailCode from '@/components/EmailCode';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const OFTEN = [[1, 'Once a week'], [2, 'Twice a week'], [3, 'Three times a week'], [7, 'Every day']];
@@ -42,7 +43,7 @@ export default function Onboarding() {
         <h1>Talk for a minute a day.</h1>
         <p>Lantern keeps what you said and brings the good moments back, once each, when you least expect it.</p>
         <button className="pri" style={{ width: '100%' }} onClick={() => setStep(1)}>Start</button>
-        <button style={{ width: '100%', marginTop: 10 }} onClick={google}>I already have an account</button>
+        <button style={{ width: '100%', marginTop: 10 }} onClick={() => setStep(4)}>I already have an account</button>
       </>}
       {step === 1 && <>
         <h2>When are you free?</h2>
@@ -81,8 +82,9 @@ export default function Onboarding() {
       </>}
       {step === 4 && <>
         <h2>Save your schedule</h2>
-        <p className="muted">One tap. No passwords, nothing else asked.</p>
+        <p className="muted">Google, or a 6-digit code to your email. No passwords.</p>
         <button className="goog" onClick={google}>Continue with Google</button>
+        <EmailCode />
         <p className="muted" style={{ marginTop: 14 }}>Your diary is private to your account. No sharing, no analytics on what you say.</p>
       </>}
     </main>
