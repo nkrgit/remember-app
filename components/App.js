@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import { ago, activationMessage, isLate, ymd, EMOTIONS } from '@/lib/memory';
 import { DEMO } from '@/lib/demo';
+import LanternMark from '@/components/LanternMark';
 
 const OFTEN = [[1, 'Once a week'], [2, 'Twice a week'], [3, 'Three times a week'], [7, 'Every day']];
 const hhmm = (t) => (t || '').slice(0, 5);
@@ -210,6 +211,7 @@ function Today({ db, user, sched, memories, entries, today, toast, setOpen, relo
 
   return (
     <main>
+      <LanternMark />
       <h1>{new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</h1>
       {pending ? (
         <div className="prompt"><b>What happened today?</b><div className="muted">Prompt arrived at {new Date(pending).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · your next entry answers it</div></div>

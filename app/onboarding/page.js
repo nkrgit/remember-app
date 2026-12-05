@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase/client';
+import LanternMark from '@/components/LanternMark';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const OFTEN = [[1, 'Once a week'], [2, 'Twice a week'], [3, 'Three times a week'], [7, 'Every day']];
@@ -37,6 +38,7 @@ export default function Onboarding() {
     <main>
       <div className="top"><div className="brand">Lantern<i>.</i></div><span className="muted">Step {step + 1} of 5</span></div>
       {step === 0 && <>
+        <LanternMark size={72} />
         <h1>Talk for a minute a day.</h1>
         <p>Lantern keeps what you said and brings the good moments back, once each, when you least expect it.</p>
         <button className="pri" style={{ width: '100%' }} onClick={() => setStep(1)}>Start</button>
