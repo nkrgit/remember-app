@@ -59,8 +59,8 @@ export default function Onboarding() {
       </>}
       {step === 2 && <>
         <h2>How should we remind you to write?</h2>
-        <Seg name="pm" value={s.prompt_mode} onChange={up('prompt_mode')} options={[['set_time', 'At a set time'], ['random', 'At a random moment']]} />
-        <p className="muted">Set time: the start of your window, every day. Random: a different moment inside your window each day.</p>
+        <Seg name="pm" value={s.prompt_mode} onChange={up('prompt_mode')} options={[['set_time', `Every day at ${s.window_start}`], ['random', `Randomly, ${s.window_start}–${s.window_end}`]]} />
+        <p className="muted">Uses the window you just picked. Random catches your day as it is, a different moment each day.</p>
         <button className="pri" style={{ width: '100%' }} onClick={() => setStep(3)}>Next</button>
       </>}
       {step === 3 && <>
