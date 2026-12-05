@@ -15,7 +15,7 @@ export default function EmailCode() {
     e.preventDefault();
     if (!/^\S+@\S+\.\S+$/.test(email)) return setErr('Enter a valid email address.');
     setBusy(true); setErr('');
-    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: `${location.origin}/auth/callback?next=/` } });
     setBusy(false);
     if (error) return setErr(error.message.includes('rate') ? 'Too many codes sent. Wait a minute and try again.' : error.message);
     setSent(true);
@@ -43,7 +43,7 @@ export default function EmailCode() {
     </form>
   ) : (
     <form onSubmit={verify} style={{ marginTop: 14 }}>
-      <label className="f"><span>Code sent to {email}</span>
+      <label className="f"><span>Check {email}: type the code, or tap the link in the email</span>
         <input type="text" autoComplete="one-time-code" inputMode="numeric" maxLength={8} placeholder="123456" value={code}
           onChange={(e) => { setCode(e.target.value.replace(/\D/g, '')); setErr(''); }}
           style={{ minHeight: 52, border: '1px solid var(--line)', borderRadius: 12, padding: '0 12px', fontSize: 24, letterSpacing: 6, textAlign: 'center', background: '#fff' }} />
