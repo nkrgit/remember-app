@@ -35,10 +35,10 @@ export default function Onboarding() {
 
   return (
     <main>
-      <div className="top"><div className="brand">Remember<i>.</i></div><span className="muted">Step {step + 1} of 5</span></div>
+      <div className="top"><div className="brand">Lantern<i>.</i></div><span className="muted">Step {step + 1} of 5</span></div>
       {step === 0 && <>
         <h1>Talk for a minute a day.</h1>
-        <p>Remember keeps what you said and brings the good moments back, once each, when you least expect it.</p>
+        <p>Lantern keeps what you said and brings the good moments back, once each, when you least expect it.</p>
         <button className="pri" style={{ width: '100%' }} onClick={() => setStep(1)}>Start</button>
         <button style={{ width: '100%', marginTop: 10 }} onClick={google}>I already have an account</button>
       </>}
@@ -63,7 +63,7 @@ export default function Onboarding() {
       </>}
       {step === 3 && <>
         <h2>Bringing back good memories</h2>
-        <p className="muted">Now and then, Remember will remind you of a good moment you recorded.</p>
+        <p className="muted">Now and then, Lantern will remind you of a good moment you recorded.</p>
         <Seg name="am" value={s.activation_mode} onChange={up('activation_mode')} options={[['random', 'Surprise me'], ['set_time', 'Pick a time']]} />
         {s.activation_mode === 'random' ? (
           <label className="f"><span>How often?</span>

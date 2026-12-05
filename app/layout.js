@@ -1,6 +1,6 @@
 import './globals.css';
 
-export const metadata = { title: 'Remember', description: 'Talk for a minute a day. Remember brings the good moments back.' };
+export const metadata = { title: 'Lantern', description: 'Talk for a minute a day. Lantern brings the good moments back.' };
 export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#ffffff' };
 
 export default function RootLayout({ children }) {

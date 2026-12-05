@@ -97,7 +97,7 @@ export default function App({ view }) {
   const props = { db, user, sched, entries, memories, today, toast, setOpen, reload: load };
   return (
     <>
-      <div className="top"><div className="brand">Remember<i>.</i></div>
+      <div className="top"><div className="brand">Lantern<i>.</i></div>
         <button style={{ minHeight: 36 }} onClick={async () => { await db.auth.signOut(); location.href = '/onboarding'; }}>Sign out</button></div>
       {view === 'today' && <Today {...props} surprise={surprise} promptNow={promptNow} loadDemo={loadDemo} />}
       {view === 'diary' && <Diary {...props} />}
@@ -107,7 +107,7 @@ export default function App({ view }) {
           <Link key={v} href={h} className={view === v ? 'on' : ''}>{l}</Link>
         ))}
       </nav>
-      {note && <div className="notif show" onClick={() => { setNote(null); note.onTap && note.onTap(); }}><small>Remember · now</small><div>{note.body}</div></div>}
+      {note && <div className="notif show" onClick={() => { setNote(null); note.onTap && note.onTap(); }}><small>Lantern · now</small><div>{note.body}</div></div>}
       {open && <MemoryCard id={open} {...props} setMemories={setMemories} close={() => setOpen(null)} />}
     </>
   );
