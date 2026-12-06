@@ -240,7 +240,16 @@ function Today({ db, user, sched, memories, entries, today, toast, setOpen, relo
       </div>
       <div className="row"><button onClick={promptNow}>Prompt me now</button><button onClick={surprise}>Surprise me now</button></div>
       <p className="sec">Today's memories</p>
-      {todays.length ? todays.map((m) => <Print key={m.id} m={m} onOpen={setOpen} />) : <p className="muted">Nothing yet today.</p>}
+      {!todays.length && <p className="muted">Nothing yet today.</p>}
+      {[['positive', 'Good moments · these can come back to you'], ['negative', 'Tough moments · kept, never resurfaced'], ['neutral', 'Neutral']].map(([emo, label]) => {
+        const list = todays.filter((m) => m.emotion === emo);
+        return list.length ? (
+          <div key={emo}>
+            <p className="muted" style={{ margin: '14px 0 4px', fontWeight: 600 }}>{label} ({list.length})</p>
+            {list.map((m) => <Print key={m.id} m={m} onOpen={setOpen} />)}
+          </div>
+        ) : null;
+      })}
       {!entries.length && (
         <div className="card"><b>Empty diary?</b><p className="muted">Load 4 weeks of made-up entries to try Surprise me straight away.</p><button onClick={loadDemo}>Load demo diary</button></div>
       )}
