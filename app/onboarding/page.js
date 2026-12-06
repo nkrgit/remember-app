@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { supabaseBrowser } from '@/lib/supabase/client';
 import LanternMark from '@/components/LanternMark';
 import EmailCode from '@/components/EmailCode';
+import PasswordLogin from '@/components/PasswordLogin';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const OFTEN = [[1, 'Once a week'], [2, 'Twice a week'], [3, 'Three times a week'], [7, 'Every day']];
@@ -83,9 +84,10 @@ export default function Onboarding() {
       </>}
       {step === 4 && <>
         <h2>Save your schedule</h2>
-        <p className="muted">One tap with Google. No passwords.</p>
+        <p className="muted">Continue with Google, or use an email and password.</p>
         <button className="goog" onClick={google}>Continue with Google</button>
         {process.env.NEXT_PUBLIC_EMAIL_LOGIN === 'on' && <EmailCode />}
+        <PasswordLogin />
         <p className="muted" style={{ marginTop: 14 }}>Your diary is private to your account. No sharing, no analytics on what you say.</p>
       </>}
     </main>
