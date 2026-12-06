@@ -238,7 +238,7 @@ function Today({ db, user, sched, memories, entries, today, toast, setOpen, relo
         <div className="row" style={{ width: '100%' }}><button className="pri" disabled={busy} onClick={save}>{busy ? 'Splitting into memories…' : 'Save entry'}</button></div>
         <p className="err">{err}</p>
       </div>
-      <div className="row"><button onClick={promptNow}>Prompt me now</button><button onClick={surprise}>Surprise me now</button></div>
+      <div className="row"><button onClick={surprise}>Surprise me now</button></div>
       <p className="sec">Today's memories</p>
       {!todays.length && <p className="muted">Nothing yet today.</p>}
       {[['positive', 'Good moments · these can come back to you'], ['negative', 'Tough moments · kept, never resurfaced'], ['neutral', 'Neutral']].map(([emo, label]) => {

@@ -83,9 +83,9 @@ export default function Onboarding() {
       </>}
       {step === 4 && <>
         <h2>Save your schedule</h2>
-        <p className="muted">Google, or a 6-digit code to your email. No passwords.</p>
+        <p className="muted">One tap with Google. No passwords.</p>
         <button className="goog" onClick={google}>Continue with Google</button>
-        <EmailCode />
+        {process.env.NEXT_PUBLIC_EMAIL_LOGIN === 'on' && <EmailCode />}
         <p className="muted" style={{ marginTop: 14 }}>Your diary is private to your account. No sharing, no analytics on what you say.</p>
       </>}
     </main>
