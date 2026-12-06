@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="media/lantern-logo.jpg" alt="Lantern logo" width="160">
+</p>
+
 # Lantern
 
 **Live app: https://lantern-memories.vercel.app**  
