@@ -1,3 +1,21 @@
+# Lantern
+
+**Live app: https://lantern-memories.vercel.app**
+
+*Shed some light on your day.* Lantern is a voice diary: speak about your day for under a minute, Lantern splits it into separate memories (one per event, each with a date, type, tags and how you felt, in your own words), and later brings one good memory back when you least expect it.
+
+## For judges
+
+- **Try it:** open the live app, sign in with an email and password (no email confirmation needed), record or type an entry, then press **Surprise me now**. "Load demo diary" adds four weeks of made-up entries.
+- **Stack:** Next.js on Vercel · Supabase (auth, Postgres with row-level security, private audio storage) · Claude API (memory parser) · browser speech-to-text.
+- **Where things are:** `app/` pages and the `/api/parse` route · `components/App.js` Today, Diary, memory card, Settings · `lib/memory.js` parser prompt, validation and "how long ago" wording · `supabase/schema.sql` database and privacy rules.
+- **Run locally:** `npm install`, copy `.env.example` to `.env.local` and fill it in, run `supabase/schema.sql` in your Supabase project, then `npm run dev`.
+- **Built with AI assistance:** parts of this project were written with Claude, as the commit history shows.
+
+The original product spec follows.
+
+---
+
 # Trace
 
 *A voice diary that remembers alongside you, and leaves the conclusions to you.*
