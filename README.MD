@@ -1,6 +1,7 @@
 # Lantern
 
-**Live app: https://lantern-memories.vercel.app**
+**Live app: https://lantern-memories.vercel.app**  
+**Pitch video (59 s): [media/lantern-pitch-video.mp4](media/lantern-pitch-video.mp4)**
 
 *Shed some light on your day.* Lantern is a voice diary: speak about your day for under a minute, Lantern splits it into separate memories (one per event, each with a date, type, tags and how you felt, in your own words), and later brings one good memory back when you least expect it.
 
