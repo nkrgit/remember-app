@@ -9,6 +9,7 @@ export default function PasswordLogin() {
   const [pw, setPw] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [note, setNote] = useState('');
   const sb = supabaseBrowser();
   const input = { minHeight: 44, border: '1px solid var(--line)', borderRadius: 12, padding: '0 12px', fontSize: 16, background: '#fff' };
 
@@ -40,7 +41,19 @@ export default function PasswordLogin() {
       <button type="button" onClick={() => { setMode(mode === 'signup' ? 'signin' : 'signup'); setErr(''); }} style={{ width: '100%', marginTop: 6, border: 0, background: 'transparent' }}>
         {mode === 'signup' ? 'I already have an account' : 'New here? Create an account'}
       </button>
+      {mode === 'signin' && (
+        <button type="button" disabled={busy} style={{ width: '100%', border: 0, background: 'transparent', color: 'var(--mute)' }}
+          onClick={async () => {
+            if (!/^\S+@\S+\.\S+$/.test(email)) return setErr('Type your email above first.');
+            setBusy(true); setErr(''); setNote('');
+            const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/auth/callback?next=/reset` });
+            setBusy(false);
+            if (error) return setErr(/rate/i.test(error.message) ? 'Too many emails sent. Try again in an hour.' : error.message);
+            setNote('If that email has an account, a reset link is on its way. Check spam too.');
+          }}>Forgot password?</button>
+      )}
       <p className="err">{err}</p>
+      {note && <p className="muted">{note}</p>}
     </form>
   );
 }
