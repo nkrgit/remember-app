@@ -129,7 +129,7 @@ function Print({ m, onOpen }) {
 function useRecorder() {
   const [on, setOn] = useState(false);
   const [interim, setInterim] = useState('');
-  const rec = useRef(null), media = useRef(null), chunks = useRef([]), blob = useRef(null), finalCb = useRef(null);
+  const rec = useRef(null), media = useRef(null), chunks = useRef([]), blob = useRef(null), finalCb = useRef(null), live = useRef('');
   const supported = typeof window !== 'undefined' && !!(window.SpeechRecognition || window.webkitSpeechRecognition);
 
   const start = async (onFinal) => {
@@ -147,20 +147,25 @@ function useRecorder() {
     if (SR) {
       const r = new SR(); r.continuous = true; r.interimResults = true; r.lang = navigator.language || 'en-US';
       r.onresult = (ev) => {
-        let live = '';
+        let liveText = '';
         for (let i = ev.resultIndex; i < ev.results.length; i++) {
           const t = ev.results[i][0].transcript;
-          if (ev.results[i].isFinal) finalCb.current?.(t.trim()); else live += t;
+          if (ev.results[i].isFinal) finalCb.current?.(t.trim()); else liveText += t;
         }
-        setInterim(live);
+        live.current = liveText; setInterim(liveText);
       };
-      r.onend = () => { setOn(false); setInterim(''); };
+      r.onend = () => {
+        // Words still "in progress" when the user tapped Stop would be lost: keep them.
+        if (live.current.trim()) finalCb.current?.(live.current.trim());
+        live.current = ''; setOn(false); setInterim('');
+      };
       r.start(); rec.current = r;
     }
     setOn(true);
   };
   const stop = () => new Promise((res) => {
-    rec.current?.stop();
+    const r = rec.current;
+    if (r) { const prevEnd = r.onend; r.onend = (e) => { prevEnd && prevEnd(e); }; r.stop(); }
     const mr = media.current;
     if (mr && mr.state !== 'inactive') { const prev = mr.onstop; mr.onstop = (e) => { prev(e); setOn(false); res(blob.current); }; mr.stop(); }
     else { setOn(false); res(blob.current); }
@@ -177,14 +182,22 @@ function Today({ db, user, sched, memories, entries, today, toast, setOpen, relo
   const todays = memories.filter((m) => entries.find((e) => e.id === m.entry_id && e.entry_date === today));
   const pending = sched?.pending_prompt_at;
 
+  const draftRef = useRef('');
+  useEffect(() => { draftRef.current = draft; }, [draft]);
   const toggle = async () => {
-    if (r.on) { await r.stop(); return; }
+    if (r.on) {
+      await r.stop();
+      // Give the browser a moment to deliver the last words, then save automatically.
+      setTimeout(() => { if (draftRef.current.trim()) saveRef.current(); }, 700);
+      return;
+    }
     setVoice(true);
     r.start((t) => setDraft((d) => (d ? d.trimEnd() + ' ' : '') + t));
   };
 
+  const saveRef = useRef(null);
   const save = async () => {
-    const text = draft.trim();
+    const text = (draftRef.current || draft).trim();
     if (!text) return setErr('Say or type something first.');
     setBusy(true); setErr('');
     const audio = r.on ? await r.stop() : r.getBlob();
@@ -209,6 +222,7 @@ function Today({ db, user, sched, memories, entries, today, toast, setOpen, relo
     toast(out.fallback ? 'Saved as one memory (the parser could not split it).' : `Saved as ${out.memories.length} memor${out.memories.length > 1 ? 'ies' : 'y'}${row.is_late ? ' · marked late' : ''}.`);
   };
 
+  saveRef.current = save;
   return (
     <main>
       <LanternMark />
@@ -218,7 +232,7 @@ function Today({ db, user, sched, memories, entries, today, toast, setOpen, relo
       ) : <p className="muted">{nextPromptText(sched)}</p>}
       <div className="card rec">
         {r.supported && <button className={`mic${r.on ? ' on' : ''}`} onClick={toggle}>{r.on ? 'Stop' : 'Talk'}</button>}
-        <span className="muted">{r.supported ? 'Tap, talk for a minute, tap again.' : 'Voice needs Chrome or Safari. Type instead.'}</span>
+        <span className="muted">{r.supported ? (r.on ? 'Listening… tap Stop and it saves itself.' : 'Tap, talk for a minute, tap Stop.') : 'Voice needs Chrome or Safari. Type instead.'}</span>
         <textarea id="txt" aria-label="Diary entry" placeholder="I had a walk in the park and a coffee with my high school friend…"
           value={draft + (r.interim ? ' ' + r.interim : '')} onChange={(e) => { setDraft(e.target.value); setErr(''); }} />
         <div className="row" style={{ width: '100%' }}><button className="pri" disabled={busy} onClick={save}>{busy ? 'Splitting into memories…' : 'Save entry'}</button></div>

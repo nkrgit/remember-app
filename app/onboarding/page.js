@@ -38,6 +38,7 @@ export default function Onboarding() {
   return (
     <main>
       <div className="top"><div className="brand">Lantern<i>.</i></div><span className="muted">Step {step + 1} of 5</span></div>
+      {step > 0 && <button onClick={() => { setErr(''); setStep(step - 1); }} style={{ border: 0, background: 'transparent', padding: '0 0 12px', minHeight: 36, color: 'var(--mute)' }}>← Back</button>}
       {step === 0 && <>
         <LanternMark size={72} />
         <h1>Talk for a minute a day.</h1>
