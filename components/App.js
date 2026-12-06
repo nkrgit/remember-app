@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { supabaseBrowser } from '@/lib/supabase/client';
-import { ago, activationMessage, isLate, ymd, EMOTIONS } from '@/lib/memory';
+import { ago, activationMessage, isLate, ymd, EMOTIONS, sentence } from '@/lib/memory';
 import { DEMO } from '@/lib/demo';
 import LanternMark from '@/components/LanternMark';
 
@@ -60,9 +60,11 @@ export default function App({ view }) {
     setSched(data); return data;
   };
 
+  const [lit, setLit] = useState(null);
+  const [allKinds, setAllKinds] = useState(false);
   const surprise = async () => {
-    const pool = memories.filter((m) => m.emotion === 'positive' && m.recap && !m.activated_at);
-    if (!pool.length) return toast('No new good memories yet. Record a few more.');
+    const pool = memories.filter((m) => (allKinds || m.emotion === 'positive') && m.recap && !m.activated_at);
+    if (!pool.length) return toast(allKinds ? 'No unseen memories left.' : 'No new good memories yet. Record a few more.');
     const m = pool[Math.floor(Math.random() * pool.length)];
     const message = activationMessage(m, today);
     const sent_at = new Date().toISOString();
@@ -71,6 +73,7 @@ export default function App({ view }) {
     if (error) return toast('Could not send: ' + error.message);
     const { data: act } = await db.from('activations').insert({ memory_id: m.id, message, sent_at, user_id: user.id }).select().single();
     setMemories((ms) => ms.map((x) => (x.id === m.id ? { ...x, activated_at: sent_at } : x)));
+    setLit({ id: m.id, message });
     toast(message, async () => {
       if (act) await db.from('activations').update({ opened_at: new Date().toISOString() }).eq('id', act.id);
       setOpen(m.id);
@@ -100,7 +103,7 @@ export default function App({ view }) {
     <>
       <div className="top"><div className="brand">Lantern<i>.</i></div>
         <button style={{ minHeight: 36 }} onClick={async () => { await db.auth.signOut(); location.href = '/onboarding'; }}>Sign out</button></div>
-      {view === 'today' && <Today {...props} surprise={surprise} promptNow={promptNow} loadDemo={loadDemo} />}
+      {view === 'today' && <Today {...props} surprise={surprise} promptNow={promptNow} loadDemo={loadDemo} lit={lit} allKinds={allKinds} setAllKinds={setAllKinds} />}
       {view === 'diary' && <Diary {...props} />}
       {view === 'settings' && <Settings {...props} updSched={updSched} />}
       <nav className="tabs">
@@ -117,10 +120,10 @@ export default function App({ view }) {
 function Print({ m, onOpen }) {
   return (
     <button className="print" onClick={() => onOpen(m.id)}>
-      <span className={`chip c-${m.emotion}`}>{m.emotion}</span>
-      <span className="chip t">{m.event_type.replace('_', ' & ')}</span>
+      <span className={`chip c-${m.emotion}`}>{{ positive: 'good', negative: 'tough', neutral: 'neutral' }[m.emotion]}</span>
+      {(m.tags && m.tags.length ? m.tags.slice(0, 3) : [m.event_type.replace('_', ' & ')]).map((t) => <span key={t} className="chip t">{t}</span>)}
       {m.activated_at && <span className="chip t">shown</span>}
-      <div className="rc">{m.recap || 'Saved as a whole entry'}</div>
+      <div className="rc">{sentence(m.recap) || 'Saved as a whole entry.'}</div>
       <div className="muted">{m.event_date}</div>
     </button>
   );
@@ -173,7 +176,7 @@ function useRecorder() {
   return { on, interim, start, stop, supported, getBlob: () => blob.current };
 }
 
-function Today({ db, user, sched, memories, entries, today, toast, setOpen, reload, surprise, promptNow, loadDemo }) {
+function Today({ db, user, sched, memories, entries, today, toast, setOpen, reload, surprise, promptNow, loadDemo, lit, allKinds, setAllKinds }) {
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -238,18 +241,20 @@ function Today({ db, user, sched, memories, entries, today, toast, setOpen, relo
         <div className="row" style={{ width: '100%' }}><button className="pri" disabled={busy} onClick={save}>{busy ? 'Splitting into memories…' : 'Save entry'}</button></div>
         <p className="err">{err}</p>
       </div>
-      <div className="row"><button onClick={surprise}>Surprise me now</button></div>
-      <p className="sec">Today's memories</p>
-      {!todays.length && <p className="muted">Nothing yet today.</p>}
-      {[['positive', 'Good moments · these can come back to you'], ['negative', 'Tough moments · kept, never resurfaced'], ['neutral', 'Neutral']].map(([emo, label]) => {
-        const list = todays.filter((m) => m.emotion === emo);
-        return list.length ? (
-          <div key={emo}>
-            <p className="muted" style={{ margin: '14px 0 4px', fontWeight: 600 }}>{label} ({list.length})</p>
-            {list.map((m) => <Print key={m.id} m={m} onOpen={setOpen} />)}
-          </div>
-        ) : null;
-      })}
+      <div className="card" style={{ background: '#FFFFFF' }}>
+        <h2 style={{ fontSize: 20 }}>Shed a light on a memory</h2>
+        <p className="muted" style={{ margin: '4px 0 12px' }}>{allKinds ? 'From all your memories, never the same one twice.' : 'Only your good moments, never the same one twice.'}</p>
+        {lit && (
+          <button className="print" onClick={() => setOpen(lit.id)} style={{ boxShadow: '0 10px 40px rgba(217,119,11,.22)' }}>
+            <div className="muted" style={{ fontSize: 12, fontWeight: 700 }}>FROM YOUR LANTERN</div>
+            <div className="rc">{lit.message}</div>
+          </button>
+        )}
+        <div className="row"><button className="pri" onClick={surprise}>Surprise me now</button></div>
+        <label className="row" style={{ marginTop: 10, fontSize: 14 }}><input type="checkbox" checked={allKinds} onChange={(e) => setAllKinds(e.target.checked)} /> Include all memories, not just the good ones</label>
+      </div>
+      <p className="sec">Today, in your words</p>
+      {todays.length ? todays.map((m) => <Print key={m.id} m={m} onOpen={setOpen} />) : <p className="muted">Nothing yet today.</p>}
       {!entries.length && (
         <div className="card"><b>Empty diary?</b><p className="muted">Load 4 weeks of made-up entries to try Surprise me straight away.</p><button onClick={loadDemo}>Load demo diary</button></div>
       )}
@@ -259,17 +264,24 @@ function Today({ db, user, sched, memories, entries, today, toast, setOpen, relo
 
 function Diary({ entries, memories, setOpen }) {
   const waiting = memories.filter((m) => m.emotion === 'positive' && m.recap && !m.activated_at).length;
+  const days = [...new Set(entries.map((e) => e.entry_date))].sort().reverse();
   return (
     <main>
       <h1>Diary</h1>
       <p className="muted">{entries.length} entries · {memories.length} memories · {waiting} good ones waiting to come back</p>
-      {entries.length ? entries.map((e) => (
-        <div className="card" key={e.id}>
-          <div className="muted">{new Date(e.created_at).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })} · {e.source === 'prompted' ? 'prompted' : 'self-started'}{e.is_late ? ' · late' : ''}{e.is_demo ? ' · made-up demo' : ''}</div>
-          <p style={{ margin: '6px 0' }}>{e.transcript}</p>
-          {memories.filter((m) => m.entry_id === e.id).map((m) => <Print key={m.id} m={m} onOpen={setOpen} />)}
-        </div>
-      )) : <p className="muted">No entries yet. Record one from Today.</p>}
+      {days.length ? days.map((day) => {
+        const es = entries.filter((e) => e.entry_date === day);
+        const ms = memories.filter((m) => es.some((e) => e.id === m.entry_id));
+        const count = (k) => ms.filter((m) => m.emotion === k).length;
+        return (
+          <div className="card" key={day}>
+            <h2 style={{ fontSize: 20 }}>{new Date(day + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</h2>
+            <p className="muted" style={{ margin: '2px 0 8px' }}>{count('positive')} good · {count('negative')} tough · {count('neutral')} neutral{es.some((e) => e.is_demo) ? ' · made-up demo' : ''}</p>
+            {es.map((e) => <p key={e.id} style={{ margin: '6px 0', fontSize: 15 }}>{sentence(e.transcript)}</p>)}
+            {ms.map((m) => <Print key={m.id} m={m} onOpen={setOpen} />)}
+          </div>
+        );
+      }) : <p className="muted">No entries yet. Record one from Today.</p>}
     </main>
   );
 }
@@ -296,14 +308,15 @@ function MemoryCard({ id, db, memories, entries, today, setMemories, close }) {
     <div className="sheet" onClick={(ev) => ev.target === ev.currentTarget && close()}>
       <div role="dialog" aria-label="Memory card">
         <p className="muted">{ago(m.event_date, today)} · {m.event_date}</p>
-        <h2>{m.recap || 'Saved as a whole entry'}</h2>
+        <h2>{sentence(m.recap) || 'Saved as a whole entry.'}</h2>
+        {m.tags && m.tags.length > 0 && <p style={{ margin: '8px 0 0' }}>{m.tags.map((t) => <span key={t} className="chip t">{t}</span>)}</p>}
         <div className="quote">“{m.source_text}”</div>
         {audioUrl && <audio controls src={audioUrl} style={{ width: '100%' }} />}
         <label className="f"><span>How it felt (your call)</span>
           <div className="seg">{EMOTIONS.map((x) => <label key={x}><input type="radio" name="em" checked={m.emotion === x} onChange={() => setEmotion(x)} /><span>{x}</span></label>)}</div>
         </label>
         <p className="muted">{m.emotion_set_by === 'user' ? 'Label set by you, never overwritten.' : 'Label suggested by AI.'}{m.activated_at ? " Already brought back once, it won't come back again." : ''}</p>
-        {e && <details><summary className="muted">Full entry{e.is_late ? ' · late' : ''}</summary><p>{e.transcript}</p></details>}
+        {e && <details><summary className="muted">Full entry{e.is_late ? ' · late' : ''}</summary><p>{sentence(e.transcript)}</p></details>}
         <div className="row" style={{ marginTop: 16 }}><button onClick={del}>{sure ? 'Tap again to delete' : 'Delete memory'}</button><button className="pri" onClick={close}>Done</button></div>
       </div>
     </div>

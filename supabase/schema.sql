@@ -92,3 +92,5 @@ create policy audio_own on storage.objects for all to authenticated
   with check (bucket_id = 'audio' and (storage.foldername(name))[1] = auth.uid()::text);
 
 grant select, insert, update, delete on public.schedules, public.entries, public.memories, public.activations to authenticated;
+
+alter table public.memories add column if not exists tags text[] not null default '{}';

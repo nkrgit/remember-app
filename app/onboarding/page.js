@@ -42,8 +42,8 @@ export default function Onboarding() {
       {step > 0 && <button onClick={() => { setErr(''); setStep(step - 1); }} style={{ border: 0, background: 'transparent', padding: '0 0 12px', minHeight: 36, color: 'var(--mute)' }}>← Back</button>}
       {step === 0 && <>
         <LanternMark size={72} />
-        <h1>Talk for a minute a day.</h1>
-        <p>Lantern keeps what you said and brings the good moments back, once each, when you least expect it.</p>
+        <h1>Shed some light on your day.</h1>
+        <p>Just speak about your day and let Lantern guide you through the blur. Revisit the good moments from the everyday.</p>
         <button className="pri" style={{ width: '100%' }} onClick={() => setStep(1)}>Start</button>
         <button style={{ width: '100%', marginTop: 10 }} onClick={() => setStep(4)}>I already have an account</button>
       </>}
@@ -63,11 +63,11 @@ export default function Onboarding() {
       {step === 2 && <>
         <h2>How should we remind you to write?</h2>
         <Seg name="pm" value={s.prompt_mode} onChange={up('prompt_mode')} options={[['set_time', `Every day at ${s.window_start}`], ['random', `Randomly, ${s.window_start}–${s.window_end}`]]} />
-        <p className="muted">Uses the window you just picked. Random catches your day as it is, a different moment each day.</p>
+        <p className="muted">Both use the window you just picked. Random nudges you at a different moment each day, so you capture your day as it really is.</p>
         <button className="pri" style={{ width: '100%' }} onClick={() => setStep(3)}>Next</button>
       </>}
       {step === 3 && <>
-        <h2>Bringing back good memories</h2>
+        <h2>Shed a light on the best memories</h2>
         <p className="muted">Now and then, Lantern will remind you of a good moment you recorded.</p>
         <Seg name="am" value={s.activation_mode} onChange={up('activation_mode')} options={[['random', 'Surprise me'], ['set_time', 'Pick a time']]} />
         {s.activation_mode === 'random' ? (
